@@ -1,3 +1,4 @@
+import { filme } from "../teste_data_admin/filme";
 import { ApiBase, Json } from "./common_api";
 
 export const BASE_URL = process.env.KATHFLIX_URL ?? 'http://localhost:3000';
@@ -44,9 +45,20 @@ async criarUsuario(prefixo: string, password: string, extra: Json = {}): Promise
   return email;
 }
 
+async criarTitulo(filmes: Json) {
+  
+  return this.post<{id:number}>('/api/admin/titles', filmes);
+}
+
+  limparFilme(id: number){
+    return this.delete('/api/admin/titles',{id})
+  }
+
   // Remove usuários que começam com o prefixo.
   limparPorPrefixo(prefixo: string){
     return this.delete('/api/test/cleanup',{prefix: prefixo})
   }
 }
+
+
 
