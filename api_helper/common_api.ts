@@ -25,7 +25,7 @@ export class ApiBase{
 
     protected async request<T = any, > (method: string, path: string, json?: Json): Promise <T>{
         const headers: Record<string, string> = {}
-        if(this.token ) headers['Autorization' ] = `Bearer ${this.token}`
+        if(this.token ) headers['Authorization' ] = `Bearer ${this.token}`
         if(json !== undefined) headers['Content-Type'] = 'application/json'
 
         const response = await fetch(`${this.baseUrl}${path}`,{

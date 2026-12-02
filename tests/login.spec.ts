@@ -2,13 +2,12 @@ import { test, expect, TestInfo } from '@playwright/test';
 import {LoginPage} from '../pages/login_page';
 import {HomePage} from '../pages/home_page';
 import {ADMIN, KathflixApi} from '../api_helper/kathflix_api';
-import { afterEach, beforeEach } from 'node:test';
 import { CatalogoPage } from '../pages/catalogo_page';
 import { filme } from '../teste_data_admin/filme';
 
 const SENHA_USUARIO_TESTE = 'Senha123';
 //Apenas os cenarios listados aqui{pelo nome do teste} precisa de um usuário criado 
-const CENARIOS_COM_USUARIO = ['Login com sucesso','Acessar Perfil']
+const CENARIOS_COM_USUARIO = ['Login com sucesso','Acessar Perfil','Verificar o cadastro de um filme via API']
 
 let loginPage: LoginPage;
 let homePage: HomePage;
@@ -27,6 +26,7 @@ function precisaDoUsuario(testInfo: TestInfo): boolean{
 test.beforeEach(async ({page}, testInfo) => {
     loginPage = new LoginPage(page)
     homePage= new HomePage(page)
+    catalogoPage = new CatalogoPage(page)
 
     if(precisaDoUsuario(testInfo)){
         prefixo = `autoLogin-${Date.now()}-${testInfo.workerIndex}`
@@ -37,13 +37,15 @@ test.beforeEach(async ({page}, testInfo) => {
 
 });
 
-test.beforeAll(async({page}) => {
+test.beforeAll(async () => {
 
-     await api.loginAdmin()
-     const movie =  await api.criarTitulo(filme)
-     filmeId = movie.id
+    await api.loginAdmin();
+    const movie = await api.criarTitulo(filme);
+    filmeId = movie.id;
 
-})
+});
+
+
 
 
 test.afterAll(async({}) => {
@@ -84,4 +86,27 @@ test('Acessar Perfil', async({page})=> {
 })
 
 
+
+test('Verificar se o catalogo está Preenchido', async({page})=>{
+
+    await expect(catalogoPage.catalog_empty).not.toBeVisible();
+
+})
+
+test('Verificar o cadastro de um filme via API', async({page})=>{
+
+    await loginPage.login(createUser,SENHA_USUARIO_TESTE);
+    await catalogoPage.buscarFilme(filme.title);
+
+    const card = await catalogoPage.cardFilme(filme.title);
+    await expect(card).toBeVisible();
+
+    await expect(card).toContainText(filme.title);
+    await expect(card).toContainText('Filme · Ficção · 1999');
+    await expect(card).toContainText(filme.genre);
+    await expect(card).toContainText(String(filme.year)); 
+
+    await catalogoPage.favoritarFilme(card);
+
+})
 

@@ -51,7 +51,7 @@ async criarTitulo(filmes: Json) {
 }
 
   limparFilme(id: number){
-    return this.delete('/api/admin/titles',{id})
+    return this.delete(`/api/admin/titles/${id}`, )
   }
 
   // Remove usuários que começam com o prefixo.
